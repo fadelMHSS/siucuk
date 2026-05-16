@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Selamat Ulang Tahun Sayang Comel Acu</title>
+  <style>
+    /* Loading + pilihan masuk */
+    .gate{display:flex;}
+
+    /* Gate sudah tampil, background sekarang disembunyikan dulu */
+    .app-gate-off .bg-video,
+    .app-gate-off .bg-overlay,
+    .app-gate-off .wrap{display:block;}
+
+    .app-gate-on .bg-video,
+    .app-gate-on .bg-overlay,
+    .app-gate-on .wrap{filter: blur(2px);}
+
+    /* matikan scroll saat gate tampil */
+    html.app-gate-on, body.app-gate-on{overflow:hidden !important;}
+
+    .gate{
+      position:fixed;
+      inset:0;
+      z-index:100;
+      background: radial-gradient(1000px 500px at 30% 0%, rgba(255,79,161,.20), transparent 60%), rgba(255,255,255,.65);
+      backdrop-filter: blur(10px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+
+    .gate-card{
+      width:min(560px, 100%);
+      border-radius:24px;
+      background: rgba(255,255,255,.78);
+      border:1px solid rgba(255,255,255,.8);
+      box-shadow: 0 30px 90px rgba(0,0,0,.18);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .gate-title{margin:6px 0 0; font-size:22px; font-weight:950; letter-spacing:.2px;}
+    .gate-sub{margin:8px 0 16px; opacity:.9; font-weight:700; line-height:1.5;}
+
+    .spinner{
+      width:54px; height:54px;
+      border-radius:50%;
+      border: 6px solid rgba(108,92,231,.18);
+      border-top-color: var(--accent2);
+      animation: spin 1s linear infinite;
+      margin:0 auto 12px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .gate-options{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:8px;
+    }
+
+    .opt-btn{
+      border:0;
+      cursor:pointer;
+      padding:12px 14px;
+      border-radius:16px;
+      font-weight:950;
+      background: rgba(255,255,255,.85);
+      border:1px solid rgba(0,0,0,.06);
+      box-shadow: 0 14px 30px rgba(0,0,0,.06);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .opt-btn:hover{transform: translateY(-2px); filter:saturate(1.05)}
+
+    .gate-progress{
+      margin-top:12px;
+      height:10px;
+      background: rgba(0,0,0,.06);
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .gate-bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width .2s ease;
+    }
+
+    .gate.hidden{display:none;}
+
+    :root{
+      --bg1:#fff1f7;
+      --bg2:#ffe6f1;
+      --card:#ffffffcc;
+      --text:#2b1b2b;
+      --accent:#ff4fa1;
+      --accent2:#6c5ce7;
+      --shadow: 0 20px 60px rgba(0,0,0,.12);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      min-height:100vh;
+      overflow-x:hidden;
+      position:relative;
+    }
+
+    .bg-video{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter:saturate(1.1) contrast(1.05);
+    }
+
+    .bg-overlay{
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      background:rgba(255,200,230,.35);
+      backdrop-filter: blur(2px);
+    }
+
+    .wrap{max-width:980px; margin:0 auto; padding:28px 18px 80px;}
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 6px 0;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.65);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.06);
+      font-weight:800;
+      letter-spacing:.2px;
+      flex-wrap:wrap;
+    }
+    .badge .dot{
+      width:10px; height:10px; border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 0 6px rgba(255,79,161,.18);
+    }
+
+    .hero{
+      position:relative;
+      isolation:isolate;
+      margin-top:18px;
+      border-radius:28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.55));
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.55);
+    }
+
+    .hero-inner{
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap:18px;
+      padding:28px 22px;
+      align-items:center;
+    }
+
+    .title{
+      margin:0;
+      font-size: clamp(26px, 3.4vw, 44px);
+      line-height:1.08;
+      font-weight: 950;
+    }
+    .subtitle{
+      margin:10px 0 0;
+      font-size: clamp(14px, 1.6vw, 18px);
+      opacity:.92;
+      font-weight:650;
+      max-width: 46ch;
+    }
+
+    .actions{
+      margin-top:18px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+
+    .btn{
+      border:0;
+      cursor:pointer;
+      padding:12px 16px;
+      border-radius:14px;
+      font-weight:900;
+      background: linear-gradient(135deg, var(--accent), #ff78c2);
+      color:white;
+      box-shadow: 0 14px 30px rgba(255,79,161,.28);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .btn:hover{transform: translateY(-2px); filter:saturate(1.05)}
+
+    .btn.secondary{
+      background: rgba(255,255,255,.75);
+      color:var(--text);
+      box-shadow: 0 14px 30px rgba(0,0,0,.06);
+      border: 1px solid rgba(0,0,0,.06);
+      font-weight:850;
+    }
+
+    .snoopy-card{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:10px;
+    }
+    .snoopy{
+      width:min(320px, 100%);
+      aspect-ratio: 1 / 1;
+      position:relative;
+      filter: drop-shadow(0 18px 28px rgba(0,0,0,.14));
+    }
+    .snoopy .paper{
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 30% 20%, rgba(108,92,231,.18), transparent 45%),
+        radial-gradient(circle at 70% 30%, rgba(255,79,161,.18), transparent 45%),
+        linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.35));
+      border:1px solid rgba(255,255,255,.65);
+      border-radius: 26px;
+      transform: rotate(2deg);
+      z-index:0;
+    }
+
+    .gallery-embed{
+      position:absolute;
+      inset:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:1;
+    }
+
+    .gallery-embed iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      border-radius:18px;
+    }
+
+    .snoopy-caption{
+      position:absolute;
+      left:50%; top:78%;
+      transform:translateX(-50%);
+      font-weight:950;
+      font-size:18px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.15);
+      z-index:2;
+      white-space:nowrap;
+    }
+
+    .hearts{position:absolute; inset:0; pointer-events:none;}
+    .heart{
+      position:absolute;
+      width:18px; height:18px;
+      background:var(--accent);
+      transform: rotate(45deg);
+      border-radius:4px;
+      opacity:.9;
+      animation: floatUp 4.8s ease-in-out infinite;
+    }
+    .heart::before, .heart::after{
+      content:"";
+      position:absolute;
+      width:18px; height:18px;
+      background:inherit;
+      border-radius:50%;
+    }
+    .heart::before{left:-9px; top:0}
+    .heart::after{left:0; top:-9px}
+    @keyframes floatUp{
+      0%{transform: translateY(10px) rotate(45deg) scale(.95); opacity:0}
+      10%{opacity:.9}
+      60%{opacity:.9}
+      100%{transform: translateY(-120px) rotate(45deg) scale(1.08); opacity:0}
+    }
+
+    .slider{
+      margin-top:18px;
+      padding:18px;
+      border-radius:22px;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: 0 18px 40px rgba(0,0,0,.06);
+    }
+    .slider-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+    .slider-top h2{margin:0; font-size:18px; font-weight:950}
+
+    .track{
+      position:relative;
+      overflow:hidden;
+      border-radius:18px;
+      background: rgba(255,255,255,.65);
+      border: 1px solid rgba(0,0,0,.05);
+    }
+    .slides{
+      display:flex;
+      width:300%;
+      transition: transform .55s cubic-bezier(.2,.9,.2,1);
+    }
+    .slide{
+      width:33.3333%;
+      padding:18px 16px;
+      min-height:160px;
+    }
+
+    .card{
+      height:100%;
+      border-radius:18px;
+      padding:16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.70));
+      border:1px solid rgba(255,255,255,.7);
+    }
+    .card h3{margin:0 0 8px; font-size:16px; font-weight:950}
+    .card p{margin:0; font-size:14px; line-height:1.55; opacity:.92; font-weight:650}
+
+    .controls{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding-top:12px;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .dots{display:flex; gap:8px; align-items:center;}
+    .dot{
+      width:10px; height:10px; border-radius:50%;
+      background: rgba(0,0,0,.15);
+      border:0;
+      cursor:pointer;
+    }
+    .dot.active{background: var(--accent); transform: scale(1.1)}
+
+    .navbtn{
+      border:0; cursor:pointer;
+      padding:10px 14px;
+      border-radius:14px;
+      font-weight:950;
+      background: rgba(255,255,255,.8);
+      border:1px solid rgba(0,0,0,.06);
+      transition: transform .18s ease;
+    }
+    .navbtn:hover{transform: translateY(-2px)}
+
+    /* NEW: Gallery Tahun ke Tahun */
+    .gallery{
+      margin-top:18px;
+      padding:18px;
+      border-radius:22px;
+      background: rgba(255,255,255,.55);
+      border:1px solid rgba(255,255,255,.65);
+      box-shadow: 0 18px 40px rgba(0,0,0,.06);
+    }
+
+    .gallery-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-bottom:12px;
+      flex-wrap:wrap;
+    }
+
+    .gallery-top h2{margin:0; font-size:18px; font-weight:950;}
+
+    .gallery-grid{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap:12px;
+    }
+
+    .year-card{
+      border-radius:18px;
+      padding:14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.88), rgba(255,255,255,.70));
+      border:1px solid rgba(255,255,255,.7);
+      min-height:120px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+    }
+
+    .year-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-weight:950;
+      font-size:14px;
+    }
+
+    .year-badge .tag{
+      width:10px; height:10px; border-radius:50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(255,79,161,.18);
+      display:inline-block;
+    }
+
+    .year-text{
+      margin:10px 0 0;
+      font-size:13px;
+      line-height:1.5;
+      opacity:.92;
+      font-weight:650;
+    }
+
+    .year-more{
+      margin-top:10px;
+      display:flex;
+      justify-content:flex-end;
+      font-size:12px;
+      opacity:.8;
+      font-weight:800;
+      cursor:default;
+    }
+
+    .year-btn{
+      border:0;
+      cursor:pointer;
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:950;
+      background: linear-gradient(135deg, rgba(255,79,161,.95), rgba(108,92,231,.85));
+      color:white;
+      box-shadow: 0 14px 30px rgba(255,79,161,.22);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .year-btn:hover{transform: translateY(-2px); filter:saturate(1.05)}
+
+    /* Modal video */
+    .modal{position:fixed; inset:0; display:none; z-index:50;}
+    .modal.open{display:block;}
+    .modal-backdrop{position:absolute; inset:0; background: rgba(0,0,0,.45);}
+    .modal-dialog{
+      position:relative;
+      margin: 6vh auto 0;
+      max-width: 920px;
+      background: rgba(255,255,255,.85);
+      border: 1px solid rgba(255,255,255,.7);
+      border-radius: 22px;
+      overflow:hidden;
+      box-shadow: 0 30px 90px rgba(0,0,0,.25);
+    }
+    .modal-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 16px;
+      border-bottom:1px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(8px);
+    }
+    .modal-title{font-weight:950;}
+    .modal-close{
+      border:0;
+      cursor:pointer;
+      width:40px;
+      height:40px;
+      border-radius:14px;
+      background: rgba(255,255,255,.85);
+      border:1px solid rgba(0,0,0,.06);
+      font-weight:950;
+    }
+    .modal-close:hover{filter:saturate(1.05)}
+    .modal-body{padding:14px 14px 18px;}
+.modal-body video{width:100%; height: min(58vh, 520px); object-fit: contain; border-radius:18px; background:black;}
+
+    @media (max-width: 820px){
+      .hero-inner{grid-template-columns:1fr;}
+      .snoopy-card{order:-1}
+      .gallery-grid{grid-template-columns:1fr;}
+      .modal-dialog{margin: 3vh 12px 0;}
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .slides{transition:none}
+      .heart{animation:none; opacity:.4}
+    }
+  </style>
+</head>
+<body>
+  <video class="bg-video" src="assets/ayang.mp4" autoplay muted loop playsinline></video>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="badge"><span class="dot"></span> 17 Mei Cantik Comel Ucuk</div>
+      <div class="badge" style="background:rgba(255,255,255,.5)">
+        <span style="font-weight:950">🎉</span>
+        <span style="font-weight:900">Sayang Comel Acu</span>
+      </div>
+    </header>
+
+    <section class="hero" id="top">
+      <div class="hearts" aria-hidden="true">
+        <div class="heart" style="left:8%; top:65%; animation-delay:0s; background:#ff4fa1;"></div>
+        <div class="heart" style="left:18%; top:55%; animation-delay:1.2s; background:#6c5ce7;"></div>
+        <div class="heart" style="left:32%; top:70%; animation-delay:2.1s; background:#ff86c8;"></div>
+        <div class="heart" style="left:62%; top:62%; animation-delay:0.7s; background:#6c5ce7;"></div>
+        <div class="heart" style="left:78%; top:68%; animation-delay:1.7s; background:#ff4fa1;"></div>
+      </div>
+
+      <div class="hero-inner">
+        <div>
+          <h1 class="title">Selamat Hari Jadi<br/> <span style="color:var(--accent)">Sayang Comel Ucukkk</span>! </h1>
+          <p class="subtitle">Semoga tiap hari penuh warna, manis kayak matcha cokelat vanilla redvelvet, dan sehangat pelukan acyuuu✨</p>
+          <div class="actions">
+            <button class="btn" id="btnScroll">🎂 Tengok kat bawah</button>
+            <button class="btn secondary" id="btnShuffle">✨</button>
+          </div>
+        </div>
+
+        <div class="snoopy-card">
+          <div class="snoopy" role="img" aria-label="GIF Snoopy / Happy Birthday">
+            <div class="paper"></div>
+
+            <div class="gallery-embed">
+              <iframe
+                title="Snoopy Happy Birthday GIF"
+                src="assets/tenor_embed_snoopy.html"
+                loading="lazy"
+              ></iframe>
+            </div>
+
+            <div class="snoopy-caption">
+              Snupiii &amp; Acu: <span style="color:var(--accent2)"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slider" id="ucapan">
+      <div class="slider-top">
+        <h2>Acu ingin bilang</h2>
+        <div style="font-weight:900; opacity:.85"> <span id="autoState"></span></div>
+      </div>
+
+      <div class="track" tabindex="0" aria-label="Slider ucapan">
+        <div class="slides" id="slides">
+          <div class="slide">
+            <div class="card">
+              <h3>💗 Semoga</h3>
+              <p id="p1">Di hari spesial ayang, semoga ayang selalu diberikan kesehatan dan dimudahkan segala urusan dan masalah ayang, semoga semua yang ayang impikan, ayang inginkan datang baik cepat maupun pelan-pelan. Walaupun abang masih berproses, acu selalu ingin membahagiakan ayang selalu , membuat ayang senang dan bahagia telah dilahirkan. Semoga ayang diberikan umur panjang dan bisa bahagia selalu dg acu karna acu sayang sangat sama ayang. Pbesdayyyyyyyyyyyyyyyyyyyyy</p>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="card">
+              <h3>🧁 Semoga</h3>
+              <p id="p2">Tetap jadi versi terbaik dari ayang yg ucuk, comel, pipi gemoy, hidung lunak macam kucing, pelut loti, tambah pede, tak kirim foto sekali lihat lagi, manyak2 kirim foto sexy uwaww cantik, tak malu2 lagi dg acu apapun itu, suka stoberi lagi karna tak asam stoberii tuu dan selalu punya alasan untuk bahagia.</p>
+            </div>
+          </div>
+          <div class="slide">
+            <div class="card">
+              <h3>🎈 Timakacii</h3>
+              <p id="p3">Terima Kaciii Sayang dah bertahan sampai saat ini sama acu, acu selalu bersyukur sama ayang, selalu bersyukur bisa selalu bisa melihat ayang, foto ayang, apapun itu berkaitan dg ayang, acu selalu suka dan senang sayang. Semoga tahun ini jadi lebih baik dari tahun sebelum2nya , diberikan segalanya untuk mencapai satu2 wishlist ayang, dan semoga ayang selalu dikelilingi org2 baik dan hal kebaikan lainnya utk ayang sayang. Selamat hari Jadiiii AyangKurucukComel 💗💗💗</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="dots" role="tablist" aria-label="Pilih slide">
+          <button class="dot active" data-idx="0" aria-label="Slide 1"></button>
+          <button class="dot" data-idx="1" aria-label="Slide 2"></button>
+          <button class="dot" data-idx="2" aria-label="Slide 3"></button>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="navbtn" id="prev">←</button>
+          <button class="navbtn" id="next">→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NEW SECTION: Gallery Tahun ke Tahun -->
+    <section class="gallery" id="galeri">
+      <div class="gallery-top">
+        <h2>Fotoo Kiteee</h2>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="year-card">
+          <div>
+            <div class="year-badge"><span class="tag"></span>Awal</div>
+            <div class="year-text">Foto pertame</div>
+          </div>
+          <div class="year-more">
+            <button class="year-btn" data-video="assets/1.mp4">Lihat Kenangan</button>
+          </div>
+        </div>
+
+        <div class="year-card">
+          <div>
+            <div class="year-badge"><span class="tag" style="background:var(--accent2); box-shadow:0 0 0 6px rgba(108,92,231,.18);"></span> Keduaaa</div>
+            <div class="year-text">Ayang Cupiak</div>
+          </div>
+          <div class="year-more">
+            <button class="year-btn" data-video="assets/2.mp4">Lihat Kenangan</button>
+          </div>
+        </div>
+
+        <div class="year-card">
+          <div>
+            <div class="year-badge"><span class="tag" style="background:#ff86c8; box-shadow:0 0 0 6px rgba(255,134,200,.22);"></span> Ketigee</div>
+            <div class="year-text">Ayang ucukkk</div>
+          </div>
+          <div class="year-more">
+            <button class="year-btn" data-video="assets/3.mp4">Lihat Kenangan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal video -->
+      <div class="modal" id="videoModal" aria-hidden="true">
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-label="Video kenangan">
+          <div class="modal-head">
+            <div class="modal-title">Kenangan 🎥</div>
+            <button class="modal-close" data-close aria-label="Tutup">✕</button>
+          </div>
+          <div class="modal-body">
+            <video id="modalVideo" controls playsinline>
+              <source id="modalVideoSource" src="" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer></footer>
+  </div>
+
+  <script>
+    // Gate: loading + pilihan saat pertama buka
+    (function(){
+      const appRoot = document.documentElement;
+      const gate = document.createElement('div');
+      gate.className = 'gate';
+      gate.setAttribute('role','dialog');
+      gate.setAttribute('aria-modal','true');
+      gate.innerHTML = `
+        <div class="gate-card">
+          <div class="spinner" aria-hidden="true"></div>
+          <div class="gate-title">Kene tepati</div>
+          <div class="gate-sub">Nanti janji untuk foto cexyy ke acuuuuu ✨</div>
+          <div class="gate-options">
+            <button class="opt-btn" data-mode="yes">Janjiii</button>
+            <button class="opt-btn" id="noBtn" data-mode="no">Tidak</button>
+          </div>
+          <div class="gate-progress" aria-hidden="true"><div class="gate-bar" id="gateBar"></div></div>
+          <div style="margin-top:10px; font-weight:800; opacity:.75; font-size:13px; text-align:center;">Acu suka molen kicik!</div>
+
+        </div>
+      `;
+
+      // Insert gate before everything
+      document.body.prepend(gate);
+
+      const bgVideo = document.querySelector('.bg-video');
+      const bgOverlay = document.querySelector('.bg-overlay');
+      const wrap = document.querySelector('.wrap');
+
+      // Start with off state
+      appRoot.classList.add('app-gate-on');
+
+      let pct = 0;
+      const bar = gate.querySelector('#gateBar');
+      const timer = setInterval(()=>{
+        pct = Math.min(100, pct + 4);
+        if(bar) bar.style.width = pct + '%';
+        // jangan auto-close: user harus pilih dulu agar masuk ke halaman ucapan
+      }, 120);
+
+      function applyMode(mode){
+        // set UI differences quickly (no breaking)
+        if(mode === 'party'){
+          // speed up hearts a bit by injecting style
+          document.body.style.filter = 'saturate(1.15)';
+        }
+        if(mode === 'soft'){
+          document.body.style.filter = 'saturate(1.0)';
+        }
+        if(mode === 'lucky'){
+          document.body.style.filter = 'saturate(1.1)';
+        }
+      }
+
+      function openAppAndRemoveGate(){
+        clearInterval(timer);
+        appRoot.classList.remove('app-gate-on');
+        gate.remove();
+        // try resume background video
+        if(bgVideo){
+          try{ bgVideo.muted = true; bgVideo.play().catch(()=>{}); }catch(_){ }
+        }
+      }
+
+      const noBtn = gate.querySelector('#noBtn');
+
+      function moveNoButton(){
+        if(!noBtn) return;
+
+        const pad = 10;
+        const card = gate.querySelector('.gate-card');
+        const cardRect = card.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+
+        // Pastikan tombol ditempatkan mutlak supaya tidak balik ke layout awal
+        noBtn.style.position = 'absolute';
+
+        // area tersedia dalam gate-card (jangan sampai nutup teks atas terlalu banyak)
+        const maxX = Math.max(pad, cardRect.width - btnRect.width - pad);
+        const maxY = Math.max(pad, cardRect.height - btnRect.height - pad - 120);
+
+        const x = Math.floor(Math.random() * maxX);
+        const y = Math.floor(Math.random() * maxY);
+
+        noBtn.style.left = (x + pad) + 'px';
+        noBtn.style.top = (y + pad) + 'px';
+
+        // Simpan posisi agar tetap di tempat baru (tidak reset balik)
+        noBtn.style.transform = 'none';
+      }
+
+      if(noBtn){
+        // Desktop: saat kursor mendekat
+        noBtn.addEventListener('mouseenter', ()=>{
+          moveNoButton();
+        }, {passive:true});
+
+        // Mobile: tidak ada mouse, jadi saat disentuh/tap juga menghindar
+        noBtn.addEventListener('touchstart', (e)=>{
+          e.preventDefault();
+          e.stopPropagation();
+          moveNoButton();
+        }, {passive:false});
+      }
+
+      gate.addEventListener('click', (e)=>{
+        const btn = e.target && e.target.closest && e.target.closest('.opt-btn');
+        if(!btn) return;
+        const mode = btn.dataset.mode;
+
+        if(mode === 'no'){
+          moveNoButton();
+          return;
+        }
+
+        // mode yes
+        applyMode(mode);
+        openAppAndRemoveGate();
+      }, {passive:true});
+
+      // prevent keyboard interactions with underlying app
+      document.addEventListener('keydown', (e)=>{
+        if(appRoot.classList.contains('app-gate-on')) e.preventDefault();
+      }, true);
+    })();
+
+    const slidesEl = document.getElementById('slides');
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    const pEls = [document.getElementById('p1'), document.getElementById('p2'), document.getElementById('p3')];
+
+    const texts = [
+      "Di hari spesial kamu, semoga semua yang kamu impikan datang pelan-pelan, lalu jadi kenyataan yang bikin senyum nggak berhenti.",
+      "Tetap jadi versi terbaik dari kamu—yang cutie, kuat, dan selalu punya alasan untuk bahagia.",
+      "Semoga tahun ini lebih ringan, lebih indah, dan dipenuhi hal-hal baik dari orang-orang yang sayang kamu.",
+      "Semoga setiap langkah kamu diberi jalan yang mudah, rezeki yang lancar, dan hati yang selalu tenang.",
+      "Jangan lupa istirahat ya—kamu pantas diperlakukan lembut, karena kamu berharga banget.",
+      "Semoga kebahagiaan kecil hari ini jadi kado besar untuk masa depan kamu."
+    ];
+
+    let idx = 0;
+    let auto = true;
+    let timer = null;
+
+    function setIdx(newIdx){
+      idx = (newIdx + 3) % 3;
+      slidesEl.style.transform = `translateX(${-idx * 33.3333}%)`;
+      dots.forEach(d => d.classList.toggle('active', Number(d.dataset.idx) === idx));
+    }
+
+    function next(){ setIdx(idx+1); }
+    function prev(){ setIdx(idx-1); }
+
+    document.getElementById('next').addEventListener('click', ()=>{ stopAuto(); next(); });
+    document.getElementById('prev').addEventListener('click', ()=>{ stopAuto(); prev(); });
+
+    dots.forEach(d=>{
+      d.addEventListener('click', ()=>{ stopAuto(); setIdx(Number(d.dataset.idx)); });
+    });
+
+    function shufflePesan(){
+      const copy = texts.slice();
+      for(let i=copy.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      pEls[0].textContent = copy[0];
+      pEls[1].textContent = copy[1];
+      pEls[2].textContent = copy[2];
+    }
+
+    document.getElementById('btnShuffle').addEventListener('click', ()=>{ stopAuto(); shufflePesan(); });
+
+    const autoStateEl = document.getElementById('autoState');
+
+    function startAuto(){
+      auto = true;
+      autoStateEl.textContent = 'On';
+      clearInterval(timer);
+      timer = setInterval(()=>{
+        if(auto) next();
+      }, 3500);
+    }
+
+    function stopAuto(){
+      auto = false;
+      autoStateEl.textContent = 'Off';
+      clearInterval(timer);
+    }
+
+    startAuto();
+    setIdx(0);
+
+    document.getElementById('btnScroll').addEventListener('click', ()=>{
+      document.getElementById('ucapan').scrollIntoView({behavior:'smooth', block:'start'});
+    });
+
+    document.querySelector('.track').addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowRight'){ stopAuto(); next(); }
+      if(e.key === 'ArrowLeft'){ stopAuto(); prev(); }
+    });
+
+    // Gallery video modal
+    const videoModal = document.getElementById('videoModal');
+    const modalVideo = document.getElementById('modalVideo');
+    const modalVideoSource = document.getElementById('modalVideoSource');
+
+    function openModal(src){
+      if(!src) return;
+      modalVideoSource.src = src;
+      modalVideo.load();
+      videoModal.classList.add('open');
+      videoModal.setAttribute('aria-hidden','false');
+      // auto play
+      modalVideo.play().catch(()=>{});
+    }
+
+    function closeModal(){
+      videoModal.classList.remove('open');
+      videoModal.setAttribute('aria-hidden','true');
+      modalVideo.pause();
+      modalVideoSource.src = '';
+      modalVideo.load();
+    }
+
+    document.querySelectorAll('.year-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        openModal(btn.dataset.video);
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach(el=>{
+      el.addEventListener('click', closeModal);
+    });
+
+    videoModal.addEventListener('click', (e)=>{
+      if(e.target && e.target.dataset && e.target.dataset.close !== undefined){
+        closeModal();
+      }
+    });
+
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
+
